@@ -1,0 +1,91 @@
+
+SONARCUBE INSTALLATION:
+Step-1:- Install the PostgreSQL if it's not installed on your Ubuntu 24.04 workstation. sudo apt
+install -y postgresql-common postgresql -y
+Step-2:- Enable the PostgreSQL database server to automatically start at boot. sudo systemctl enable
+postgresql
+Step-3:- Start the PostgreSQL database server. sudo systemctl start postgresql
+Step-4:- Log in to the PostgreSQL database server as the postgres user. sudo -u postgres psql
+Step-5:- Create a new sonaruser PostgreSQL role with a strong password to use with SonarQube.
+Replace your_password with your desired password. CREATE ROLE sonaruser WITH LOGIN
+ENCRYPTED PASSWORD 'your_password'
+Step-6:- Create a new sonarqube database. CREATE DATABASE sonarqube
+Step-7:- Grant the sonaruser role full privileges to the sonarqube database. GRANT ALL
+PRIVILEGES ON DATABASE sonarqube TO sonaruser
+Step-8:- Switch to the sonarqube database. \c sonarqube GRANT ALL PRIVILEGES
+ON SCHEMA public TO sonaruser Step-9:- Exit the PostgreSQL database console.
+(\q).
+SONARQUBE INSTALLATION:
+Step-1:- Update the APT package index. sudo apt update
+Step-2:- sudo apt install openjdk-17-jdk -y
+Step-3:- Install Unzip to extract files from the SonarQube . sudo apt install unzip
+Step-4:- Verify the installed java version. java -version sudo weget
+https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-25.2.0.zip
+Step-5:- Extract files from the downloaded using Unzip. unzip sonarqube25.2.0.zip
+Step-6:- Move the extracted files to a systemwide directory such as /opt. sudo mv
+sonarqube/opt/sonarqube
+Step-7:- Create a dedicated sonarqube system user without login privileges and a home directory.
+sudo adduser -->system -->home -->group -->disabled-login sonarqube
+Step-8:- Grant the sonarqube user full privileges to the /opt/sonarqube directory. sudo chown -R
+sonarqube:sonarqube /opt/sonarqube.
+INSTALLATION OF SONARSCANNER CLI:
+Step 1:Download the Package
+Pull the binaries from the official SonarSource repository.
+Ensure you have wget and unzip installed on your system (sudo apt install wget unzip -y).
+Bash->wget
+https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scannercli-linux-x64.zip
+2. Extract and Move
+Extract the archive and move it to the /opt directory, which is the standard location for add-on
+software packages. Bash->unzip sonar-scanner-cli-linux-x64.zip sudo mv sonar-scannerlinux-x64/ /opt/sonarscanner
+3. Configure the Host URL
+You need to tell the scanner where your SonarQube server is located. By default, you're pointing it
+to your local machine.
+1. Open the config file: sudo nano /opt/sonarscanner/conf/sonarscanner.properties
+2. Update the sonar.host.url line: sonar.host.url=http://127.0.0.1:9000
+4. Set Permissions and Create Symbolink Link
+To run the scanner from any directory without typing the full path, set the executable
+permissions and link it to your system binaries. Bash->sudo chmod +x
+/opt/sonarscanner/bin/sonar-scanner sudoln-s/opt/sonarscanner/bin/sonarscanner/usr/local/bin/sonar-scanner 5. Verify Installation
+Check that the system recognizes the command and verify the version.
+Bash->sonar-scanner -v
+Your output Shown
+CONFIGURE SONARQUBE
+SonarQube requires specific configurations for optimal performance, including database
+connections, Java runtime options, system resource limits, and user permissions. Follow the steps
+below to configure SonarQube to run on your server.
+Step-1:- Open the main sonar.properties Sonarqube configuration file. sudo nano
+/opt/sonarqube/conf/sonar.properties
+Step-2:- Add the following configurations at the end of the file. Replace sonaruser and
+your_password with actual PostgreSQL database user details. sonar.jdbc.username=sonaruser
+sonar.jdbc.password=your_password sonar.jdbc.url=localhost:5432/sonarqube
+sonar.web.java.port.address=9000
+Step-3:- Add the following directives at the end of the file.
+Step-4:- Add the following directives to increase the file descriptor and process limits for
+SonarQube.
+sonarqube - nofile 131072 sonarqube - nproc 8192 sudo ufw allow 9000/tcp
+Run command to install UFW and allow SSH connections if it's unavailable. sudo apt install ufw -y
+Step-5:- Reload UFW to apply the firewall configurations. sudo ufw reload
+Step-6:- View the UFW status and verify that below are only active firewall rules. sudo ufw status
+Your output should be similar to the one below:
+Status: active To Action 9000
+Set Up SonarQube as a System Service
+Follow the steps below to set up a new system service for SonarQube to manage the application
+processes on your server.
+Step-1:- Create a new sonarqube.service file. sudo nano /system/sonarqube.service
+Step-2:- Add the following configurations to the file.
+SonarQube service After=syslog.target network.target
+Type=forking
+ExecStart=/opt/sonarqube/bin/linux-x86-64/sonar.sh start
+ExecStop=/opt/sonarqube/sonar.sh stop
+User=sonarqube
+Group=sonarqube
+PermissionsStartOnly=true
+Restart=always
+StandardOutput=syslog
+SuccessExitStatus
+WantedBy=multi-user.target sudo systemctl daemon-reload
+Step-3:- Enable SonarQube to start at boot. sudo systemctl enable sonarqube
+Step-4:-Start the SonarQube service. sudo systemctl start sonarqube
+Step-5:- View the SonarQube service status and verify that it's running.
+Step 6:- sudo systemctl status sonarqube sudo reboot now
+ 
